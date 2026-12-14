@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Inkhouse",
+    "description": "Inkhouse is a Riso print-studio UI theme for DeepSeek Harness: a custom composer caret, three design modes (Riso light, Night dark, Default off), and a four-state whale-girl mascot in the composer corner (typing, thinking, yawning, waving). Click the mascot for a DeepSeek balance bubble (queries the official balance API with DEEPSEEK_API_KEY from DSH; the usage ledger stays local) and settings. The plugin page's settings panel switches the design and manages the quip pool; choose Default to turn the theme off.",
+    "detail": "docs/DETAIL.md"
+  }
+}

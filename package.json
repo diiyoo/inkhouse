@@ -1,0 +1,32 @@
+{
+  "name": "dsh-inkhouse",
+  "version": "1.0.0",
+  "description": "Inkhouse: a Riso print-studio UI theme for DeepSeek Harness with a four-state whale-girl mascot, a custom composer caret, and light, dark, and off designs.",
+  "license": "MIT",
+  "author": "diiyoo",
+  "homepage": "https://github.com/diiyoo/inkhouse#readme",
+  "repository": { "type": "git", "url": "git+https://github.com/diiyoo/inkhouse.git" },
+  "bugs": { "url": "https://github.com/diiyoo/inkhouse/issues" },
+  "keywords": ["deepseek", "harness", "dsh", "dsh-plugin", "theme", "ui", "riso", "whale"],
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": ["index.js", "client.js", "client.template.js", "build.mjs", "cordis.patch.yml", "locale/*.json", "icon.svg", "assets", "docs"],
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node build.mjs && node --check client.js"
+  },
+  "engines": { "dsh": "^0.3.0-rc.2" },
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": ["@deepseek-ai/dsh-client-ui-conversation", "@deepseek-ai/dsh-client-ui-theme"]
+    }
+  }
+}

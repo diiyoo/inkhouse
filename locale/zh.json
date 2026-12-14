@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "印社",
+    "description": "印社是 DeepSeek Harness 的 Riso 印刷工坊风界面主题：印刷工坊光标、孔版（浅色）/ 夜印（深色）/ 默认三档主题，以及输入框右上角的鲸鱼娘（打字 / 思考 / 打哈欠 / 挥手四状态）。点击鲸鱼娘可看 DeepSeek 余额（用 DSH 里的 DEEPSEEK_API_KEY 查官方余额接口，用量账本只存本机）和设置；在插件页的设置面板可切换设计、管理吐槽库。选「默认」即可关闭主题。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}
