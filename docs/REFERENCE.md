@@ -27,6 +27,8 @@ Windows 标题栏左上角的「应用 / 编辑」两个菜单按钮由 Electron
 
 角色设定参考 `dsh-whale-widget` 的 `assets/DSniang1.png`（该包的 PROVENANCE 声明 assets 按 as-is 提供，不在 MIT 覆盖范围；本仓库不包含它的原始图片文件）。四张场景图由本项目用 ComfyUI + Qwen-Image 2.1（`qwen_image_2.1_int8_convrot` / `qwen3vl_8b_int8_convrot` / `qwen_image_2.1_vae_bf16`，768px、25 步、cfg 1、euler+simple，以 DSniang1 为参考图）生成，BiRefNet 抠底；源图与提示词见 `docs/whale-sources/`。更换立绘只需替换 `assets/whale/` 里的同名 WebP 后重新 `node build.mjs`。
 
+吐槽/余额气泡不再绝对定位在鲸鱼娘上方：它们注册到 `conversation.input.dock`，在输入框上方用普通文档流占位，排在鲸鱼娘左侧（鲸鱼娘本身仍在 `conversation.input.overlay` 里绝对定位）。气泡出现时会撑开这块空白，不会盖住对话正文。
+
 ## 全界面覆盖层（OVERLAY_CSS）
 
 实现入口在 `client.template.js`：

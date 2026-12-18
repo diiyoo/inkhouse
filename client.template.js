@@ -21,6 +21,7 @@ window.__ModuleLoader__.load({
     const BOTTOM = 4
     const SLOT = 'conversation.input.overlay'
     const ORDER = 2
+    const TALK_SLOT = 'conversation.input.dock'
     const WHALE_IMGS = {
       typing: '__WHALE_TYPING__',
       thinking: '__WHALE_THINKING__',
@@ -1460,14 +1461,18 @@ window.__ModuleLoader__.load({
         color: var(--dsw-alias-label-primary, #17140F); background: var(--dsw-alias-bg-overlay, #fff);
         border: 1px solid var(--dsw-alias-label-primary, #17140F); border-radius: 9px; padding: 0 6px; line-height: 17px; }
 
-      .sw-bubble { pointer-events: auto; position: absolute; bottom: 100%; right: -2px; margin-bottom: 20px;
+      .sw-talk-row { display: flex; justify-content: flex-end; align-items: flex-end;
+        box-sizing: border-box;
+        width: min(calc(100% - 2 * var(--dsh-composer-side-clearance, 16px)), var(--dsh-composer-card-max-width, 760px));
+        margin: 0 auto; padding-right: 120px; pointer-events: none; }
+      .sw-bubble { pointer-events: auto; position: relative;
         width: 188px; box-sizing: border-box; padding: 11px 14px 12px; border-radius: 20px;
         background: var(--dsw-alias-bg-overlay, #fff); border: 2px solid var(--dsw-alias-label-primary, #17140F);
         box-shadow: 0 12px 28px rgba(0,0,0,.18); color: var(--dsw-alias-label-primary, #17140F); font-size: 12px;
         animation: sw-bubble-in .18s ease-out; }
-      .sw-bubble::before { content: ''; position: absolute; right: 22px; bottom: -11px; width: 13px; height: 13px;
+      .sw-bubble::before { content: ''; position: absolute; right: -11px; bottom: 23px; width: 13px; height: 13px;
         border-radius: 50%; background: var(--dsw-alias-bg-overlay, #fff); border: 2px solid var(--dsw-alias-label-primary, #17140F); }
-      .sw-bubble::after { content: ''; position: absolute; right: 14px; bottom: -25px; width: 8px; height: 8px;
+      .sw-bubble::after { content: ''; position: absolute; right: -24px; bottom: 16px; width: 8px; height: 8px;
         border-radius: 50%; background: var(--dsw-alias-bg-overlay, #fff); border: 2px solid var(--dsw-alias-label-primary, #17140F); }
       @keyframes sw-bubble-in { from { opacity: 0; transform: translateY(5px) scale(.96); } to { opacity: 1; transform: none; } }
       .sw-bub-title { font-size: 12px; color: var(--dsw-alias-label-secondary, #6B6252); font-weight: 600; text-align: center; }
@@ -1482,14 +1487,14 @@ window.__ModuleLoader__.load({
       .sw-tier-tag.peak { color: #b91c1c; background: rgba(239,68,68,.12); }
       .sw-tier-tag.valley { color: #15803d; background: rgba(34,197,94,.14); }
       .sw-bub-time { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--dsw-alias-label-primary, #17140F); font-size: 13px; }
-      .sw-quip { pointer-events: none; position: absolute; bottom: 100%; right: -2px; margin-bottom: 18px;
+      .sw-quip { pointer-events: none; position: relative;
         max-width: 186px; box-sizing: border-box; padding: 9px 12px; border-radius: 16px;
         background: var(--dsw-alias-bg-overlay, #fff); border: 2px solid var(--dsw-alias-label-primary, #17140F);
         color: var(--dsw-alias-label-primary, #17140F); font-size: 12px; line-height: 1.55;
         box-shadow: 0 10px 24px rgba(0,0,0,.16); animation: sw-bubble-in .18s ease-out; }
-      .sw-quip::before { content: ''; position: absolute; right: 22px; bottom: -10px; width: 11px; height: 11px;
+      .sw-quip::before { content: ''; position: absolute; right: -11px; bottom: 20px; width: 11px; height: 11px;
         border-radius: 50%; background: var(--dsw-alias-bg-overlay, #fff); border: 2px solid var(--dsw-alias-label-primary, #17140F); }
-      .sw-quip::after { content: ''; position: absolute; right: 15px; bottom: -22px; width: 7px; height: 7px;
+      .sw-quip::after { content: ''; position: absolute; right: -23px; bottom: 14px; width: 7px; height: 7px;
         border-radius: 50%; background: var(--dsw-alias-bg-overlay, #fff); border: 2px solid var(--dsw-alias-label-primary, #17140F); }
     `
 
@@ -1517,11 +1522,34 @@ window.__ModuleLoader__.load({
       return list[list.length - 1].text
     }
 
+    // 鲸鱼娘的气泡/吐槽由输入框上方的 dock 负责排版；Persona 只发布这小块状态。
+    const petTalk = { value: { sid: null, quip: null, bubble: false, data: null, tick: 0 } }
+    const petTalkListeners = new Set()
+    function subscribePetTalk(fn) {
+      petTalkListeners.add(fn)
+      return () => { petTalkListeners.delete(fn) }
+    }
+    function getPetTalk() { return petTalk.value }
+    function usePetTalk() { return React.useSyncExternalStore(subscribePetTalk, getPetTalk) }
+    function publishPetTalk(patch) {
+      const cur = petTalk.value
+      const next = { ...cur, ...patch }
+      if (next.sid === cur.sid && next.quip === cur.quip && next.bubble === cur.bubble && next.data === cur.data && next.tick === cur.tick) return
+      petTalk.value = next
+      for (const fn of [...petTalkListeners]) fn()
+    }
+    function releasePetTalk(sid) {
+      if (petTalk.value.sid !== sid) return
+      petTalk.value = { sid: null, quip: null, bubble: false, data: null, tick: 0 }
+      for (const fn of [...petTalkListeners]) fn()
+    }
+
     function Persona(props) {
       const { useInput, useSession } = props
       const input = typeof useInput === 'function' ? useInput(s => s) : undefined
       const running = typeof useSession === 'function' ? (useSession(s => s && s.running) || false) : false
       const draft = (input && input.draft) || ''
+      const sid = props.sessionId || null
 
       const [typing, setTyping] = React.useState(false)
       const [done, setDone] = React.useState(false)
@@ -1550,6 +1578,11 @@ window.__ModuleLoader__.load({
         const t = setInterval(() => setTick(x => x + 1), 30000)
         return () => { clearInterval(id); clearInterval(t) }
       }, [load])
+
+      React.useEffect(() => {
+        publishPetTalk({ sid, quip, bubble, data, tick })
+      }, [sid, quip, bubble, data, tick])
+      React.useEffect(() => () => releasePetTalk(sid), [sid])
 
       React.useEffect(() => { lastActivity.current = Date.now(); setQuip(null) }, [draft, running])
 
@@ -1618,13 +1651,6 @@ window.__ModuleLoader__.load({
       }
 
       const state = done ? 'done' : running ? 'thinking' : typing ? 'typing' : 'resting'
-      const ok = !!(data && data.ok)
-      const balance = ok ? data.totalBalance : null
-      const tier = data ? data.tier : null
-      const countdown = data && data.nextChangeAt ? fmtClock(data.nextChangeAt - Date.now() / 1000) : null
-      const turnUsed = data && data.lastTurn && data.lastTurn.cost != null ? data.lastTurn.cost : null
-      const todayUsed = data && data.todayUsage != null ? data.todayUsage : null
-      const designs = (globalThis.__inkhouse && globalThis.__inkhouse.design) ? globalThis.__inkhouse.design.list() : []
 
       return h('div', { className: 'sw-pet', 'data-state': state, 'data-bounce': bounce ? 'true' : 'false' },
         h('style', null, WHALE_CSS),
@@ -1633,18 +1659,37 @@ window.__ModuleLoader__.load({
           null,
           state === 'done' ? h('span', { className: 'sw-badge' }, '✓') : null,
         ),
-        bubble ? h('div', { className: 'sw-bubble' },
-          h('div', { className: 'sw-bub-title' }, 'DeepSeek 余额'),
-          h('div', { className: 'sw-bub-balance' }, ok ? fmtMoney(balance) : (data && data.error ? '—' : '…')),
-          h('div', { className: 'sw-bub-line' }, h('span', null, '今日已用'), h('b', null, fmtMoney(todayUsed))),
-          h('div', { className: 'sw-bub-line' }, h('span', null, '本轮'), h('b', null, fmtMoney(turnUsed))),
-          h('div', { className: 'sw-bub-tier' },
-            h('span', { className: 'sw-tier-tag ' + (tier || 'valley') }, tier === 'peak' ? '峰' : '谷'),
-            h('span', { className: 'sw-bub-time' }, countdown || '--'),
-          ),
-        ) : null,
-        (!bubble && quip) ? h('div', { className: 'sw-quip' }, quip) : null,
       )
+    }
+
+    // 输入框上方的 dock：用普通文档流占位，对话正文不必再被浮层压住。
+    function PetTalkDock(props) {
+      const talk = usePetTalk()
+      const sid = (props && props.sessionId) || null
+      if (talk.sid !== sid) return null
+      if (talk.bubble) {
+        const data = talk.data
+        const ok = !!(data && data.ok)
+        const balance = ok ? data.totalBalance : null
+        const tier = data ? data.tier : null
+        const countdown = data && data.nextChangeAt ? fmtClock(data.nextChangeAt - Date.now() / 1000) : null
+        const turnUsed = data && data.lastTurn && data.lastTurn.cost != null ? data.lastTurn.cost : null
+        const todayUsed = data && data.todayUsage != null ? data.todayUsage : null
+        return h('div', { className: 'sw-talk-row' },
+          h('div', { className: 'sw-bubble' },
+            h('div', { className: 'sw-bub-title' }, 'DeepSeek 余额'),
+            h('div', { className: 'sw-bub-balance' }, ok ? fmtMoney(balance) : (data && data.error ? '—' : '…')),
+            h('div', { className: 'sw-bub-line' }, h('span', null, '今日已用'), h('b', null, fmtMoney(todayUsed))),
+            h('div', { className: 'sw-bub-line' }, h('span', null, '本轮'), h('b', null, fmtMoney(turnUsed))),
+            h('div', { className: 'sw-bub-tier' },
+              h('span', { className: 'sw-tier-tag ' + (tier || 'valley') }, tier === 'peak' ? '峰' : '谷'),
+              h('span', { className: 'sw-bub-time' }, countdown || '--'),
+            ),
+          ),
+        )
+      }
+      if (talk.quip) return h('div', { className: 'sw-talk-row' }, h('div', { className: 'sw-quip' }, talk.quip))
+      return null
     }
 
     const SETTINGS_CSS = `
@@ -1838,6 +1883,12 @@ window.__ModuleLoader__.load({
         ctx.slots.inject(SLOT, () => ctx.slots.register({ name: SLOT, id: 'inkhouse-caret', order: 0 }, CaretFx))
         // 2) 鲸鱼娘
         ctx.slots.inject(SLOT, () => ctx.slots.register({ name: SLOT, id: 'inkhouse-persona', order: ORDER }, Persona))
+        // 气泡放进输入框上方的 dock，用正常布局占位，不再浮在会话正文上
+        ctx.slots.inject(TALK_SLOT, () => ctx.slots.register({
+          name: TALK_SLOT,
+          id: 'inkhouse-pet-talk',
+          order: 110,
+        }, PetTalkDock))
         // 3) 主题
         ctx.inject(['theme'], (scope) => {
           let off = null

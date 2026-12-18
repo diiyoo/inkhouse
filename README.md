@@ -8,7 +8,7 @@
 
 ## What it does
 
-- **Three designs** — 孔版 *Riso* (light), 夜印 *Night* (always dark, independent of the system appearance), and 默认 *Default* (turns the overlay off). Switch from the Inkhouse plugin page or from the mascot's settings.
+- **Three designs** — 孔版 *Riso* (light), 夜印 *Night* (always dark, independent of the system appearance), and 默认 *Default* (turns the overlay off). Switch from the Inkhouse plugin page.
 - **Print-studio interface** — DSH's colour tokens plus an overlay CSS layer: numbered sections, ticket notches, ink blocks with orange emphasis, hard offset shadows, tabular numbers, monospaced labels. It restyles the sidebar, messages, composer, right panel, settings, task strip, and the Windows title-bar App/Edit buttons (the dropdown items stay native). No gradients, no blurred glass.
 - **Whale-girl mascot** — an 84px sticker at the composer's top-right corner follows the session state:
   | state | when | picture |
@@ -17,7 +17,7 @@
   | `typing` | 0.7s after the draft changes | keyboard frenzy, smoke and orange sparks |
   | `thinking` | a session is running | pencil, chin in hand, orange gear |
   | `done` | 4s after a run ends | a happy wave and confetti |
-  Click her for the DeepSeek balance bubble, usage and settings; when idle she may pop a quip.
+  Click her for the DeepSeek balance bubble and usage; when idle she may pop a quip. Bubbles sit in their own row above the composer, beside her, so they never cover message text.
 - **Quip pool** — built-in lines plus your own; add or remove them on the plugin page.
 - **Narrow windows** — below 768px the right panel closes instead of covering the main view; you can still open it deliberately.
 - **No extra accounts, no telemetry** — Inkhouse reads `DEEPSEEK_API_KEY` from DSH credentials and calls `https://api.deepseek.com/user/balance`; balance, tier countdown, per-turn usage, the design choice and your quips are kept in local files under `$DSH_HOME`. See [Privacy](#privacy).
@@ -35,7 +35,7 @@ Then open **Plugins** in the sidebar; enable **印社 / Inkhouse** if it is not 
 ## Use
 
 - **Plugins → 印社** — pick 孔版, 夜印 or 默认; add or delete custom quips.
-- **Whale-girl** — click her for the balance bubble; the gear inside opens the same settings. Design selection is also available there.
+- **Whale-girl** — click her to open or close the balance bubble.
 - **Default design** — removes the overlay and theme tokens; your saved design, quips and usage ledger stay in `$DSH_HOME`. Turning the plugin off unloads its UI and local routes.
 - **Windows title bar** — the App/Edit buttons are themed; the dropdown menu itself remains the native Windows menu.
 
